@@ -1,0 +1,172 @@
+<style>
+  body{
+    align: center; 
+    width: 900px;
+    margin-right: auto;
+    margin-left : auto;
+  }
+
+  main{
+	  height: calc(100vh - 16px);
+	  display: flex;
+	  flex-direction: column;
+  }
+
+  .headBlock{
+	  background:#fff;
+  }
+
+  .contentsBlock{
+	  flex: 1;						/*横幅いっぱいに伸ばすので*/
+	  overflow-y: auto;		/*スクロールします宣言*/
+    overflow-x: hidden;
+  	background:#fff;
+  }
+
+  .header{
+    margin-bottom:15px;
+    border-bottom: 1px solid #ccc;
+    background-color: aliceblue;
+  }
+
+  #result_table {
+    display: block;
+    font-size: 1rem;
+    position: absolute;
+    top:0px; left:0px;
+    visibility: hidden;
+  }
+
+  #result_graph {
+    display: block;
+    position: relative;
+    top: 0px;
+    left: 0px;
+    visibility: visible;
+  }
+
+  #text_table {
+    font-size: 1rem;
+  }
+
+  #footer{
+    color:#ccc;
+    border-top:1px solid #ccc;
+    padding: 0 20px;
+  }
+
+  textarea {
+    display: block;
+    width: 95%;
+    height: 100px;
+    margin: 10px;
+    resize: vertical;
+  }
+
+  table {
+    table-layout: fixed;
+    width: 100%;
+    padding-left: 0;
+    border-collapse: collapse;
+    background: #eee;
+  }
+
+  table th.title {
+    width: 35%;
+  }
+
+  table tr:nth-child(even) td {
+    background: #fff;
+  }
+      
+  table tr:nth-child(even) th {
+    background: #fff;
+  }
+
+  td, th {
+    text-align: left;
+    border-bottom: 1px solid #ccc;
+    margin: 0 50px;
+    margin:0 auto;
+  }
+
+  .number {
+    text-align: right;
+  }
+  
+  .result_table_header {
+    width: 35%;
+    font-weight: bold;
+  }
+
+  .result_kamoku {
+    font-size:bold;
+    margin-top:15px;
+    margin-bottom:15px;
+    border-bottom: 1px solid #ccc;
+    background-color: aliceblue;
+  }
+
+  h2{
+    font-size:bold;
+    border-left:5px solid #ccc;
+    padding:3px 0 3px 10px;
+    margin-bottom:10px;
+  }
+
+  /* responsible */
+@media screen and (max-width: 900px) {
+  body{
+    width:80%;
+    margin-right: auto;
+    margin-left : auto;
+  }
+
+  table {
+    margin-right: auto;
+    margin-left : auto;
+    width: 100%;
+   background: #eee;
+  }
+
+  th, td {
+    border-bottom: none;
+    display: block;
+    width: 100%;
+    height: 120%;
+  }
+
+  td:last-child  {
+    border-bottom: 1px solid #ccc;;
+  }
+
+  .thread {
+    display: none;
+  }
+  
+  #result_table {
+    position: relative;
+    top: 0px;
+    left: 0px;
+    visibility: visible;
+  }
+
+  #result_graph {
+    position: absolute;
+    top:0px; left:0px;
+    visibility: hidden;
+  }
+
+  .result_table td::before {
+    content: attr(data-label);
+    float: left;
+    clear: both;
+  }
+
+  .result_table_header {
+    width: 100%;
+  }
+
+}
+</style>
+ 

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <?!= HtmlService.createHtmlOutputFromFile('css').getContent()?>
+  </head>
+  <body>
+    <main>
+    <section class="headBlock">
+      <section class="header">
+        <h2 id="title">読み込み中...</h2>
+        <div align="right"><span id="myname"></span></div>
+      </section>
+    </section>
+    <section class="contentsBlock">
+      <form method="post" action="" name="Form1" id="Form1">
+        <div align="right">
+          <input type="button" name="btn1" id="btn1" value="送信" onclick="submitForm()">
+          <a href="<?!=appsURL?>">キャンセル</a>
+        </div>
+        <hr>
+        <div name="input_table" id="input_table">
+          お待ちください
+        </div>
+        <input type="hidden" name="target" id="hidden_target" value="">
+        <hr>
+        <div align="right">
+          <input type="button" name="btn2" id="btn2" value="送信" onclick="submitForm()">
+          <a href="<?!=appsURL?>">キャンセル</a>
+        </div>
+      </form>
+    </section>
+  </main>
+    <script>
+      let sessionInfoInput = null;
+      function esc(s) {
+        if (s === undefined || s === null) return '';
+        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+      }
+
+      function getUrlParam(name) {
+        const params = new URLSearchParams(window.location.search);
+        return params.get(name);
+      }
+
+      function initInputPage(info) {
+        sessionInfoInput = info;
+        document.getElementById('title').textContent = (getUrlParam('target') || '') + 'さんへの評価';
+        document.getElementById('myname').textContent = info.myName || '';
+        document.getElementById('Form1').action = info.appsURL || '';
+        document.getElementById('hidden_target').value = getUrlParam('target') || '';
+        // load input data
+        const target = getUrlParam('target') || '';
+        google.script.run.withSuccessHandler(renderInputTable).apiGetInputData(target);
+      }
+
+      function renderInputTable(data) {
+        const el = document.getElementById('input_table');
+        if (!data || !data.questions) {
+          el.innerHTML = '<p>エラー：質問を取得できませんでした</p>';
+          return;
+        }
+        let html = '<table>';
+        html += '<tr class="thread"><th class="result_table_header">質問項目</th>';
+        for (let i = 0; i < data.arrSelect.length; i++) { html += '<th></th>'; }
+        html += '</tr>';
+        for (let qi = 0; qi < data.questions.length; qi++) {
+          const q = data.questions[qi];
+          html += '<tr>';
+          html += '<td class="result_table_header">' + esc(q.text) + '</td>';
+          if (q.type == 'T') {
+            html += '<td colspan="' + data.arrSelect.length + '">';
+            html += '<textarea name="ans' + q.index + '">' + esc(q.ans) + '</textarea>';
+            html += '</td>';
+          } else {
+            for (let i = 0; i < data.arrSelect.length; i++) {
+              const val = data.arrSelect[i];
+              const checked = (q.ans === val) ? ' checked' : '';
+              html += '<td><input type="radio" name="ans' + q.index + '" value="' + esc(val) + '"' + checked + '>' + esc(val) + '</td>';
+            }
+          }
+          html += '</tr>';
+        }
+        html += '</table>';
+        el.style.color = 'black';
+        el.innerHTML = html;
+      }
+
+      function submitForm() {
+        document.getElementById('btn1').disabled = true;
+        document.getElementById('btn2').disabled = true;
+        document.Form1.submit();
+      }
+
+      google.script.run.withSuccessHandler(initInputPage).apiGetSessionInfo();
+    </script>
+  </body>
+</html>

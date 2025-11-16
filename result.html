@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+    <section class="header">
+      <h2 id="title">読み込み中...</h2>
+      <div align="right"><span id="myname"></span></div>
+    </section>
+    <div align="right"><a id="backlink" href="#">戻る</a></div>
+    <div class="result_kamoku"><h3>選択肢による評価</h3></div>
+    <div id="result_table"></div>
+    <div id="result_graph" style="width: 900px; height: auto;">お待ちください．．．</div>
+    <div class="result_kamoku"><h3>文章による評価</h3></div>
+    <div id="text_table">お待ちください</div>
+    <div align="right"><a id="backlink2" href="#">戻る</a></div>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script type="text/javascript">
+      google.charts.load('current', {'packages':['corechart']});
+    </script>
+    <script>
+      let sessionInfoResult = null;
+      function esc(s) {
+        if (s === undefined || s === null) return '';
+        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+      }
+      function initResultPage(info) {
+        sessionInfoResult = info;
+        document.getElementById('title').textContent = (info.myName || '') + 'さんの受けた評価';
+        document.getElementById('myname').textContent = info.myName || '';
+        const backlink = document.getElementById('backlink');
+        const backlink2 = document.getElementById('backlink2');
+        backlink.href = info.appsURL || '#';
+        backlink2.href = info.appsURL || '#';
+        google.script.run.withSuccessHandler(handleChartArray).apiGetSelectChart();
+        google.script.run.withSuccessHandler(renderTextComments).apiGetTextComments();
+      }
+      var chart_h, chart_w;
+      function set_size(arr) {
+        const doc = document.getElementById('result_graph');
+        chart_h = (arr.length - 1) * 60 + 40;
+        chart_w = 900;
+        doc.style.width = chart_w + 'px';
+        doc.style.height = chart_h + 'px';
+      }
+      function handleChartArray(arr) {
+        if (!arr || arr.length === 0) {
+          document.getElementById('result_graph').textContent = '表示するデータがありません';
+          return;
+        }
+        set_size(arr);
+        google.charts.setOnLoadCallback(function() {
+          var data = google.visualization.arrayToDataTable(arr);
+          var options = {
+            isStacked:'percent',
+            chartArea:{left:20,right:20,bottom:20,top:20},
+            legend: {textStyle: {fontSize:12}, position: 'top'},
+            vAxis: {textStyle: {fontSize:12},textPosition: 'in'},
+            hAxis: {textStyle: {fontSize:12}},
+            colors: ['#33a0ff', '#99cfff', '#f8dcdc', '#ea9595']
+          };
+          options.width = chart_w;
+          options.height = chart_h;
+          var chart = new google.visualization.BarChart(document.getElementById('result_graph'));
+          chart.draw(data, options);
+        });
+      }
+      function renderTextComments(arr) {
+        const el = document.getElementById('text_table');
+        if (!arr || arr.length === 0) {
+          el.innerHTML = '<p>コメントはありません</p>';
+          return;
+        }
+        let html = '<table>';
+        for (let i = 0; i < arr.length; i++) {
+          const row = arr[i];
+          html += '<tr><th>' + esc(row.question) + '</th></tr>';
+          html += '<tr><td><ul>';
+          for (let j = 0; j < row.comments.length; j++) {
+            html += '<li>' + esc(row.comments[j]) + '</li>';
+          }
+          html += '</ul></td></tr>';
+        }
+        html += '</table>';
+        el.innerHTML = html;
+      }
+      google.script.run.withSuccessHandler(initResultPage).apiGetSessionInfo();
+    </script>
+          document.getElementById('result_graph').textContent = '表示するデータがありません';
+          return;
+        }
+        set_size(arr);
+        google.charts.setOnLoadCallback(function() {
+          var data = google.visualization.arrayToDataTable(arr);
+          var options = {
+            isStacked:'percent',
+            chartArea:{left:20,right:20,bottom:20,top:20},
+            legend: {textStyle: {fontSize:12}, position: 'top'},
+            vAxis: {textStyle: {fontSize:12},textPosition: 'in'},
+            hAxis: {textStyle: {fontSize:12}},
+            colors: ['#33a0ff', '#99cfff', '#f8dcdc', '#ea9595']
+          };
+          options.width = chart_w;
+          options.height = chart_h;
+          var chart = new google.visualization.BarChart(document.getElementById('result_graph'));
+          chart.draw(data, options);
+        });
+      }
+
+      function renderTextComments(arr) {
+        const el = document.getElementById('text_table');
+        if (!arr || arr.length === 0) {
+          el.innerHTML = '<p>コメントはありません</p>';
+          return;
+        }
+        let html = '<table>';
+        for (let i = 0; i < arr.length; i++) {
+          const row = arr[i];
+          html += '<tr><th>' + esc(row.question) + '</th></tr>';
+          html += '<tr><td><ul>';
+          for (let j = 0; j < row.comments.length; j++) {
+            html += '<li>' + esc(row.comments[j]) + '</li>';
+          }
+          html += '</ul></td></tr>';
+        }
+        html += '</table>';
+        el.innerHTML = html;
+      }
+
+      google.script.run.withSuccessHandler(initResultPage).apiGetSessionInfo();
+    </script>
+  </body>
+</html>
